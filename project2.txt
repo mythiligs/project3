@@ -1,0 +1,132 @@
+public interface PropertyOperations {
+    void addProperty();
+    void calculateTax();
+    void displayAll();
+}
+public class Property {
+    int id;
+    double builtUpArea;
+    double basePrice;
+    int age;
+    char inCity;
+    double tax;
+
+    public Property(int id, double builtUpArea, double basePrice, int age, char inCity) {
+        this.id = id;
+        this.builtUpArea = builtUpArea;
+        this.basePrice = basePrice;
+        this.age = age;
+        this.inCity = inCity;
+        this.tax = 0;
+    }
+}
+import java.util.*;
+
+public class PropertyService implements PropertyOperations {
+
+    Scanner sc = new Scanner(System.in);
+    ArrayList<Property> list = new ArrayList<>();
+    int idCounter = 1;
+
+    @Override
+    public void addProperty() {
+        System.out.println("\nENTER THE PROPERTY DETAILS -");
+
+        System.out.print("ENTER THE BASE VALUE OF LAND - ");
+        double base = sc.nextDouble();
+
+        System.out.print("ENTER THE BUILT-UP AREA OF LAND - ");
+        double area = sc.nextDouble();
+
+        System.out.print("ENTER THE AGE OF LAND IN YEARS - ");
+        int age = sc.nextInt();
+
+        System.out.print("IS THE LAND LOCATED IN CITY?(Y: YES, N: NO) - ");
+        char city = sc.next().toUpperCase().charAt(0);
+
+        list.add(new Property(idCounter++, area, base, age, city));
+        System.out.println("PROPERTY ADDED SUCCESSFULLY!\n");
+    }
+
+    @Override
+    public void calculateTax() {
+        System.out.print("ENTER THE PROPERTY ID TO CALCULATE THE TAX - ");
+        int id = sc.nextInt();
+
+        for (Property p : list) {
+            if (p.id == id) {
+                p.tax = p.basePrice * p.builtUpArea * 0.02;
+
+                if (p.inCity == 'Y') {
+                    p.tax += 20000;
+                }
+
+                System.out.println("PROPERTY TAX FOR PROPERTY ID " + id + " IS " + p.tax);
+                return;
+            }
+        }
+        System.out.println("INVALID PROPERTY ID!");
+    }
+
+    @Override
+    public void displayAll() {
+        System.out.println("------------------------------------------------------------");
+        System.out.printf("%-5s %-12s %-12s %-10s %-10s %-12s\n",
+                "ID", "BUILT-UP", "BASE PRICE", "AGE", "CITY", "PROPERTY TAX");
+        System.out.println("------------------------------------------------------------");
+
+        for (Property p : list) {
+            System.out.printf("%-5d %-12.0f %-12.2f %-10d %-10c %-12.2f\n",
+                    p.id, p.builtUpArea, p.basePrice, p.age, p.inCity, p.tax);
+        }
+        System.out.println("------------------------------------------------------------\n");
+    }
+}import java.util.*;
+
+public class Display {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+        PropertyService service = new PropertyService();
+
+        int ch = 0;
+
+        do {
+            System.out.println("\n1. PROPERTY TAX");
+            System.out.println("2. VEHICLE TAX");
+            System.out.println("3. TOTAL");
+            System.out.println("4. EXIT");
+
+            ch = sc.nextInt();
+
+            switch (ch) {
+                case 1 -> propertyMenu(service);
+                case 4 -> System.exit(0);
+            }
+
+        } while (true);
+    }
+
+    public static void propertyMenu(PropertyService service) {
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        do {
+            System.out.println("\n1. ADD PROPERTY DETAILS");
+            System.out.println("2. CALCULATE PROPERTY TAX");
+            System.out.println("3. DISPLAY ALL PROPERTIES");
+            System.out.println("4. BACK TO MAIN MENU");
+
+            choice = sc.nextInt();
+
+            switch (choice) {
+                case 1 -> service.addProperty();
+                case 2 -> service.calculateTax();
+                case 3 -> service.displayAll();
+                case 4 -> { return; }
+            }
+
+        } while (true);
+    }
+}
